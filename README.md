@@ -36,7 +36,7 @@
   </a>
 </p>
 
-<p align="center"><sub>Last updated: 2026-11-10 &middot; Live on a free tier (GitHub Pages)</sub></p>
+<p align="center"><sub>Last updated: 2026-12-29 &middot; Live on a free tier (GitHub Pages)</sub></p>
 
 ---
 
@@ -76,7 +76,7 @@ Things to try in the first two minutes:
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/open-source.jpg" alt="The Open Source tab with the live merged-PR count, six pull requests per page and page numbers"><p align="center"><sub>Open Source tab, filled from the oss site's summary.json (<a href="#how-it-works">how it works</a>)</sub></p></td>
-    <td width="50%" valign="top"><img src="docs/images/projects.jpg" alt="The Projects tab with category filters and project cards"><p align="center"><sub>Projects tab, cards linking to their case studies on the builds site (<a href="#features">features</a>)</sub></p></td>
+    <td width="50%" valign="top"><img src="docs/images/projects.jpg" alt="The Projects tab with category filters, six cards a page, each with its own screenshot, and page numbers"><p align="center"><sub>Projects tab, cards linking to their case studies on the builds site (<a href="#features">features</a>)</sub></p></td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/resume.jpg" alt="The Resume tab with the embedded PDF preview"><p align="center"><sub>Resume tab, the same PDF as in applications (<a href="#deployment">how it is updated</a>)</sub></p></td>
@@ -98,7 +98,7 @@ Screenshots are of the live site, taken 2026-11-10 at 1440x900 (phone: 390x844 a
 - **Search on the Projects tab**: type a name, language or topic; every word must match, and it combines with the category filter.
 - **Filterable project grid**: All, Web Development, App Development, Others; a dropdown replaces the buttons on small screens.
 - **Open Source tab**: a proof line and every merged pull request, six per page, newest first, filled in the browser from https://a-ryan-1.github.io/oss/summary.json by `assets/js/site-highlights.js`. The page is kept in the URL (`?oss=2#open-source`) so a page can be linked and Back works; the full list is on that site, which rebuilds itself from GitHub every six hours.
-- **Projects tab**: the cards are aligned in one grid, a card without a picture gets a generic one, and each card's link is pointed at the case study on https://a-ryan-1.github.io/builds/ (from that site's `summary.json`).
+- **Projects tab**: six cards a page, drawn from the builds site's `summary.json`. Each card shows the project's own screenshot (its cover when it has none), one line on what it does and its stack, and links to the case study on https://a-ryan-1.github.io/builds/. Filters: Web Development, App Development, Libraries and Others; the page number is kept in the address (`?projects=2`).
 - **Resume tab**: the current resume PDF, previewed and downloadable, plus a download link on the Contact tab.
 - **Blog tab**: a card per published post, linking to Medium.
 - **Responsive layout**: profile sidebar on desktop, collapsible on mobile.
@@ -141,7 +141,7 @@ sequenceDiagram
     GP-->>Me: site updated, usually within a minute
 ```
 
-There is no build: the repository is the site. Tab switching and the project filter are a few dozen lines of DOM code in `assets/js/script.js` that toggle an `active` class; every card is plain HTML in `index.html`. On load, `assets/js/site-highlights.js` fetches the two `summary.json` files, fills and paginates the Open Source tab and points each project card's link at its case study; if a request fails the static text and the link to the full site stay.
+There is no build: the repository is the site. Tab switching and the project filter are a few dozen lines of DOM code in `assets/js/script.js` that toggle an `active` class; On load, `assets/js/site-highlights.js` fetches the two `summary.json` files, fills and paginates the Open Source and Blog tabs and draws the Projects cards; if a request fails the static text and the link to the full site stay.
 
 ### Tech stack
 
@@ -260,7 +260,7 @@ The resume PDF and its preview image on the Resume tab are replaced by a script 
 **Known limitations**
 
 - Three scripts have automated tests (29 tests), and there is no lint step; the markup is checked by hand.
-- The Open Source tab and the project pictures need the oss and builds sites to be reachable; without them the page shows its static text and the link.
+- The Open Source tab and the Projects cards need the oss and builds sites to be reachable; without them the page shows its static text and the link.
 - Accessibility is 96, not 100: Lighthouse flags links inside text that are told apart by colour only.
 - The contact tab is links only (email, GitHub, LinkedIn, Medium); there is no form, on purpose.
 - Fonts and icons come from third-party CDNs, so the page looks plainer offline.

@@ -2327,3 +2327,39 @@ article {
   min-height: 140px;
   background: var(--onyx);
 }
+
+/* Project cards: screenshot shape, read from the top; names as the project writes them. */
+[data-page="projects"] .project-img {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+
+[data-page="projects"] .project-img img {
+  object-position: top center;
+}
+
+[data-page="projects"] .project-title {
+  text-transform: none;
+}
+
+.project-tagline {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3em;
+  margin: 4px 10px 0;
+  color: var(--light-gray);
+  font-size: var(--fs-7);
+  line-height: 1.5;
+}
+
+/* A project with no screenshot shows its whole cover on the cover's own background. */
+[data-page="projects"] .project-img-cover {
+  background: #16140f;
+}
+
+[data-page="projects"] .project-img-cover img {
+  object-fit: contain;
+  object-position: center;
+}

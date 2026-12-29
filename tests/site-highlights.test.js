@@ -126,10 +126,17 @@ test("the card line is the language then up to three topics", () => {
   assert.equal(h.projectLine({ language: "Python" }), "Python");
 });
 
-test("a project without a picture of its own gets the generic pictures in turn", () => {
-  assert.equal(h.genericPicture(0), "./assets/images/project-1.jpg");
-  assert.equal(h.genericPicture(1), "./assets/images/project-3.jpg");
-  assert.equal(h.genericPicture(3), h.genericPicture(0));
+test("a card shows the project's own screenshot, else its own cover", () => {
+  const shot = "https://raw.githubusercontent.com/A-RYAN-1/x/main/docs/images/a.png";
+  const image = "https://a-ryan-1.github.io/builds/og/x.png";
+  assert.equal(h.projectPicture({ shot, image }), shot);
+  assert.equal(h.projectPicture({ shot: null, image }), image);
+  assert.equal(h.projectPicture({ shot: "https://raw.githubusercontent.com/someone/x/a.png", image }), image);
+});
+
+test("libraries have their own filter and the line does not repeat the language", () => {
+  assert.equal(h.categoryFor({ kind: "library", topics: ["react"] }), "libraries");
+  assert.equal(h.projectLine({ language: "Go", topics: ["go", "golang", "kafka"] }), "Go, kafka");
 });
 
 test("the blog shows one row of two cards per page", () => {

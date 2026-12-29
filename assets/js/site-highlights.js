@@ -4,7 +4,7 @@
 //   https://a-ryan-1.github.io/builds/summary.json  every project and its case-study page
 //   https://a-ryan-1.github.io/blogs/summary.json   every published post, newest first
 // The Projects tab is drawn from the builds summary (title, one line, language, topics, case-study link). A card
-// keeps the portfolio's own picture when the static fallback had one for that repository, else the site's image.
+// shows the project's own screenshot, else its cover from the builds site.
 // Nothing here is hand-kept. If a request fails, the page keeps its static text and the link to the full site.
 // Kept free of the DOM where possible so tests/site-highlights.test.js can run it in Node.
 (function (root) {
@@ -25,7 +25,7 @@
 
   // Only https links to the two sites, GitHub and its image hosts are ever written into the page.
   function safeUrl(u) {
-    return typeof u === "string" && /^https:\/\/(a-ryan-1\.github\.io|github\.com|opengraph\.githubassets\.com|avatars\.githubusercontent\.com)\//.test(u) ? u : null;
+    return typeof u === "string" && /^https:\/\/(a-ryan-1\.github\.io|github\.com|raw\.githubusercontent\.com\/A-RYAN-1|opengraph\.githubassets\.com|avatars\.githubusercontent\.com)\//.test(u) ? u : null;
   }
 
   function proofLine(s) {
@@ -52,12 +52,13 @@
     return out;
   }
 
-  // The Projects filter has three buttons. Mobile apps are "app development", anything with a web stack is
-  // "web development", the rest (libraries, scripts, vision tools) is "others".
+  // The Projects filter has four buttons. Libraries are "libraries", mobile apps "app development", anything with a web stack is
+  // "web development", the rest (scripts, vision tools) is "others".
   var WEB = /^(react|nextjs|next-js|express|rails|ruby-on-rails|gin|fastapi|vue|svelte|astro|pern|nodejs|node-js|web3|frontend)$/;
   var MOBILE = /^(expo|react-native|android|ios|flutter)$/;
   function categoryFor(p) {
     var topics = (p && p.topics) || [];
+    if (p && p.kind === "library") return "libraries";
     if (topics.some(function (t) { return MOBILE.test(t); })) return "app development";
     if (topics.some(function (t) { return WEB.test(t); })) return "web development";
     return "others";
@@ -70,20 +71,22 @@
     });
   }
 
-  // "TypeScript, gin, go, postgresql": language first, then up to three topics.
+  // "TypeScript, gin, go, postgresql": language first, then up to three topics that do not repeat it.
   function projectLine(p) {
-    return [p.language].concat((p.topics || []).slice(0, 3)).filter(Boolean).join(", ");
+    var lang = String(p.language || "").toLowerCase();
+    var topics = (p.topics || []).filter(function (t) {
+      return t !== lang && !(lang === "go" && t === "golang");
+    });
+    return [p.language].concat(topics.slice(0, 3)).filter(Boolean).join(", ");
   }
 
   var PAGE_SIZE = 6;
   // The Blog tab shows two cards across, so a page is one row.
   var BLOG_PAGE_SIZE = 2;
 
-  // A project with no picture of its own gets one of the generic pictures the other cards use, in turn,
-  // instead of the site's text-only share image, so every row has the same picture shape.
-  var GENERIC_PICTURES = ["./assets/images/project-1.jpg", "./assets/images/project-3.jpg", "./assets/images/project-4.png"];
-  function genericPicture(n) {
-    return GENERIC_PICTURES[n % GENERIC_PICTURES.length];
+  // A card shows the project's own screenshot, else its own cover from the builds site, so no two repeat.
+  function projectPicture(p) {
+    return safeUrl(p.shot) || safeUrl(p.image);
   }
 
   function pageCount(total, size) {
@@ -171,7 +174,7 @@
     indexBuilds: indexBuilds,
     PAGE_SIZE: PAGE_SIZE,
     BLOG_PAGE_SIZE: BLOG_PAGE_SIZE,
-    genericPicture: genericPicture,
+    projectPicture: projectPicture,
     pageCount: pageCount,
     clampPage: clampPage,
     pageSlice: pageSlice,
@@ -198,6 +201,37 @@
     });
   }
 
+  // Previous, numbered pages and Next in `nav`; hidden when there is one page.
+  function drawPager(nav, page, pages, hrefFor) {
+    function link(n, text, label) {
+      var a = el("a", "oss-page", text);
+      a.href = hrefFor(n);
+      a.dataset.page = String(n);
+      if (label) a.setAttribute("aria-label", label);
+      return a;
+    }
+    nav.textContent = "";
+    nav.hidden = pages <= 1;
+    if (pages <= 1) return;
+    nav.appendChild(page > 1 ? link(page - 1, "Previous") : el("span", "oss-page oss-page-off", "Previous"));
+    var ol = el("ol", "oss-pages");
+    pageWindow(page, pages).forEach(function (n) {
+      var li = el("li");
+      if (n === 0) {
+        li.textContent = "\u2026";
+        li.setAttribute("aria-hidden", "true");
+      } else {
+        var a = link(n, String(n), "Page " + n + (n === page ? ", current" : ""));
+        if (n === page) a.setAttribute("aria-current", "page");
+        li.appendChild(a);
+      }
+      ol.appendChild(li);
+    });
+    nav.appendChild(ol);
+    nav.appendChild(page < pages ? link(page + 1, "Next") : el("span", "oss-page oss-page-off", "Next"));
+  }
+  api.drawPager = drawPager;
+
   // Paginates `items` into `list`, one makeCard(item) each, with the pager in `nav` and a spoken status in
   // `status`. The page lives in ?<key>=<n> and the tab hash stays, so page links, Back and #<hash> all work.
   function mountPager(o) {
@@ -208,12 +242,8 @@
     var page = pageFromSearch(location.search, o.key);
     var size = o.size || PAGE_SIZE;
 
-    function pageLink(n, text, label) {
-      var a = el("a", "oss-page", text);
-      a.href = location.pathname + searchWithPage(location.search, o.key, n) + "#" + o.hash;
-      a.dataset.page = String(n);
-      if (label) a.setAttribute("aria-label", label);
-      return a;
+    function hrefFor(n) {
+      return location.pathname + searchWithPage(location.search, o.key, n) + "#" + o.hash;
     }
 
     function draw(move) {
@@ -223,28 +253,7 @@
       pageSlice(items, page, size).forEach(function (item) {
         list.appendChild(o.makeCard(item));
       });
-      if (nav) {
-        nav.textContent = "";
-        nav.hidden = pages <= 1;
-        if (pages > 1) {
-          nav.appendChild(page > 1 ? pageLink(page - 1, "Previous") : el("span", "oss-page oss-page-off", "Previous"));
-          var ol = el("ol", "oss-pages");
-          pageWindow(page, pages).forEach(function (n) {
-            var li = el("li");
-            if (n === 0) {
-              li.textContent = "…";
-              li.setAttribute("aria-hidden", "true");
-            } else {
-              var a = pageLink(n, String(n), "Page " + n + (n === page ? ", current" : ""));
-              if (n === page) a.setAttribute("aria-current", "page");
-              li.appendChild(a);
-            }
-            ol.appendChild(li);
-          });
-          nav.appendChild(ol);
-          nav.appendChild(page < pages ? pageLink(page + 1, "Next") : el("span", "oss-page oss-page-off", "Next"));
-        }
-      }
+      if (nav) drawPager(nav, page, pages, hrefFor);
       if (status) {
         var from = (page - 1) * size;
         status.textContent = items.length ? "Showing " + (from + 1) + " to " + Math.min(from + size, items.length) + " of " + items.length + " " + o.label : "";
@@ -254,7 +263,7 @@
 
     function go(n, push) {
       page = n;
-      if (push) history.pushState(null, "", location.pathname + searchWithPage(location.search, o.key, n) + "#" + o.hash);
+      if (push) history.pushState(null, "", hrefFor(n));
       draw(push);
     }
 
@@ -382,9 +391,7 @@
     });
   }
 
-  var nextGeneric = 0;
-
-  function projectCard(p, localImage) {
+  function projectCard(p) {
     var li = el("li", "project-item active");
     li.setAttribute("data-filter-item", "");
     li.dataset.category = categoryFor(p);
@@ -399,33 +406,27 @@
     box.appendChild(icon);
     fig.appendChild(box);
     var img = el("img");
-    var src = localImage || genericPicture(nextGeneric++);
+    var src = projectPicture(p); if (!safeUrl(p.shot)) fig.classList.add("project-img-cover");
     if (src) img.src = src;
     img.alt = p.title + (p.tagline ? ": " + plain(p.tagline) : "");
     img.loading = "lazy";
     fig.appendChild(img);
     a.appendChild(fig);
     a.appendChild(el("h3", "project-title", p.title));
+    if (p.tagline) a.appendChild(el("p", "project-tagline", plain(p.tagline)));
     a.appendChild(el("p", "project-category", projectLine(p)));
     li.appendChild(a);
     return li;
   }
 
-  // The static cards in index.html are only the fallback for a failed request; a good one replaces them.
+  // If the request fails the list stays empty and the link to the builds site above it is the fallback.
   function renderProjects(s) {
     var items = projectItems(s);
     var list = document.querySelector('[data-page="projects"] .project-list');
     if (!list || !items.length) return;
-    var pictures = {};
-    list.querySelectorAll(".project-item > a").forEach(function (a) {
-      var img = a.querySelector("img");
-      var k = repoKey(a.getAttribute("href"));
-      if (k && img) pictures[k] = img.getAttribute("src");
-    });
     list.textContent = "";
-    nextGeneric = 0;
     items.forEach(function (p) {
-      list.appendChild(projectCard(p, pictures[repoKey(p.repo)]));
+      list.appendChild(projectCard(p));
     });
     document.dispatchEvent(new CustomEvent("projects:rendered"));
   }
