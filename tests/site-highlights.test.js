@@ -100,11 +100,9 @@ test("the blog page lives in ?blog=n and leaves the rest of the query alone", ()
   assert.equal(h.searchWithPage("", "blog", 2), "?blog=2");
 });
 
-test("a project's filter category comes from its topics", () => {
-  assert.equal(h.categoryFor({ topics: ["expo", "react-native", "firebase"] }), "app development");
-  assert.equal(h.categoryFor({ topics: ["gin", "go", "react"] }), "web development");
-  assert.equal(h.categoryFor({ topics: ["mediapipe", "opencv"] }), "ai/ml");
-  assert.equal(h.categoryFor({}), "others");
+test("a card's filters are the categories the builds site gives", () => {
+  assert.equal(h.categoryFor({ categories: ["Backend and systems", "AI and agents"] }), "backend and systems|ai and agents");
+  assert.equal(h.categoryFor({ topics: ["react"] }), "");
 });
 
 test("only projects with a title and a safe case-study link are drawn, in the order given", () => {
@@ -134,13 +132,7 @@ test("a card shows the project's own screenshot, else its own cover", () => {
   assert.equal(h.projectPicture({ shot: "https://raw.githubusercontent.com/someone/x/a.png", image }), image);
 });
 
-test("models and vision tools are under AI/ML", () => {
-  assert.equal(h.categoryFor({ topics: ["fastapi", "machine-learning"] }), "ai/ml");
-  assert.equal(h.categoryFor({ topics: ["mediapipe", "opencv", "python"] }), "ai/ml");
-});
-
-test("libraries have their own filter and the line does not repeat the language", () => {
-  assert.equal(h.categoryFor({ kind: "library", topics: ["react"] }), "libraries");
+test("the card line does not repeat the language", () => {
   assert.equal(h.projectLine({ language: "Go", topics: ["go", "golang", "kafka"] }), "Go, kafka");
 });
 

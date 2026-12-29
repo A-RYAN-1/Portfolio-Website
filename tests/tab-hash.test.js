@@ -21,31 +21,31 @@ test("empty and unknown hashes fall back to About", () => {
 });
 
 test("projects hashes carry a filter", () => {
-  assert.deepStrictEqual(parseHash("#projects-web-development"), { tab: "projects", category: "web development" });
-  assert.deepStrictEqual(parseHash("#projects-app-development"), { tab: "projects", category: "app development" });
-  assert.deepStrictEqual(parseHash("#projects-others"), { tab: "projects", category: "others" });
+  assert.deepStrictEqual(parseHash("#projects-developer-tools"), { tab: "projects", category: "developer tools" });
+  assert.deepStrictEqual(parseHash("#projects-backend-and-systems"), { tab: "projects", category: "backend and systems" });
+  assert.deepStrictEqual(parseHash("#projects-products"), { tab: "projects", category: "products" });
 });
 
 test("links shared before the split still land on the right tab", () => {
   assert.deepStrictEqual(parseHash("#portfolio"), { tab: "projects", category: "all" });
   assert.deepStrictEqual(parseHash("#portfolio-open-source"), { tab: "open-source", category: "all" });
-  assert.deepStrictEqual(parseHash("#portfolio-web-development"), { tab: "projects", category: "web development" });
-  assert.deepStrictEqual(parseHash("#portfolio-others"), { tab: "projects", category: "others" });
+  assert.deepStrictEqual(parseHash("#portfolio-web-development"), { tab: "projects", category: "products" });
+  assert.deepStrictEqual(parseHash("#portfolio-libraries"), { tab: "projects", category: "developer tools" });
 });
 
 test("buildHash is the inverse of parseHash", () => {
   assert.strictEqual(buildHash("resume", "all"), "#resume");
   assert.strictEqual(buildHash("projects", "all"), "#projects");
-  assert.strictEqual(buildHash("projects", "web development"), "#projects-web-development");
-  assert.strictEqual(buildHash("open-source", "web development"), "#open-source");
-  assert.strictEqual(buildHash("blog", "others"), "#blog");
-  for (const hash of ["#about", "#open-source", "#projects", "#projects-others", "#projects-app-development"]) {
+  assert.strictEqual(buildHash("projects", "products"), "#projects-products");
+  assert.strictEqual(buildHash("open-source", "products"), "#open-source");
+  assert.strictEqual(buildHash("blog", "products"), "#blog");
+  for (const hash of ["#about", "#open-source", "#projects", "#projects-products", "#projects-developer-tools"]) {
     const { tab, category } = parseHash(hash);
     assert.strictEqual(buildHash(tab, category), hash);
   }
 });
 
-test("the AI/ML filter has its own address", () => {
-  assert.equal(buildHash("projects", "ai/ml"), "#projects-ai-ml");
-  assert.deepEqual(parseHash("#projects-ai-ml"), { tab: "projects", category: "ai/ml" });
+test("the AI filter has its own address and the old one still opens it", () => {
+  assert.equal(buildHash("projects", "ai and agents"), "#projects-ai-and-agents");
+  assert.deepEqual(parseHash("#projects-ai-ml"), { tab: "projects", category: "ai and agents" });
 });

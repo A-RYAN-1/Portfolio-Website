@@ -2,12 +2,14 @@
 // Kept free of the DOM so tests/tab-hash.test.js can run it in Node.
 (function (root) {
   const TABS = ["about", "resume", "open-source", "projects", "blog", "contact"];
-  const FILTERS = ["web development", "app development", "ai/ml", "libraries", "others"];
+  const FILTERS = ["developer tools", "backend and systems", "ai and agents", "products"];
+  // Filter links shared before 2026-12-29.
+  const RENAMED = { "web-development": "products", "app-development": "products", "ai-ml": "ai and agents", libraries: "developer tools" };
 
-  // "ai/ml" -> "ai-ml".
-  const slug = (category) => category.replace(/[ /]/g, "-");
+  // "ai and agents" -> "ai-and-agents".
+  const slug = (category) => category.replace(/ /g, "-");
 
-  // "#projects-web-development" -> { tab: "projects", category: "web development" }.
+  // "#projects-developer-tools" -> { tab: "projects", category: "developer tools" }.
   // Links shared before the Portfolio tab was split keep working: "#portfolio" opens
   // Projects, "#portfolio-open-source" opens Open Source and "#portfolio-<filter>" opens
   // Projects with that filter. An unknown fragment falls back to the About tab.
@@ -18,7 +20,8 @@
     if (name === "portfolio-open-source") return { tab: "open-source", category: "all" };
     for (const prefix of ["projects-", "portfolio-"]) {
       if (name.startsWith(prefix)) {
-        const category = FILTERS.find((f) => slug(f) === name.slice(prefix.length));
+        const wanted = name.slice(prefix.length);
+        const category = RENAMED[wanted] || FILTERS.find((f) => slug(f) === wanted);
         if (category) return { tab: "projects", category };
       }
     }

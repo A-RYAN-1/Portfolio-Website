@@ -94,7 +94,7 @@ Screenshots are of the live site, taken 2026-11-10 at 1440x900 (phone: 390x844 a
 
 ## Features
 
-- **Six tabs on one page**: About, Resume, Open Source, Projects, Blog, Contact, switched in the browser without loading another page. Each tab has its own address (`#open-source`, `#projects-web-development`), and links shared before the split (`#portfolio`, `#portfolio-open-source`) still open the right tab.
+- **Six tabs on one page**: About, Resume, Open Source, Projects, Blog, Contact, switched in the browser without loading another page. Each tab has its own address (`#open-source`, `#projects-developer-tools`), and links shared before the split (`#portfolio`, `#portfolio-open-source`) still open the right tab.
 - **Search on the Projects tab**: type a name, language or topic; every word must match, and it combines with the category filter.
 - **Filterable project grid**: All, Web Development, App Development, Others; a dropdown replaces the buttons on small screens.
 - **Open Source tab**: a proof line and every merged pull request, six per page, newest first, filled in the browser from https://a-ryan-1.github.io/oss/summary.json by `assets/js/site-highlights.js`. The page is kept in the URL (`?oss=2#open-source`) so a page can be linked and Back works; the full list is on that site, which rebuilds itself from GitHub every six hours.

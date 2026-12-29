@@ -7,7 +7,8 @@
 
   // A card matches when its category fits and every search word appears in its text.
   function cardMatches(card, category, query) {
-    const categoryOk = category === "all" || card.category === category;
+    // A card can sit in two categories, written "backend and systems|ai and agents".
+    const categoryOk = category === "all" || String(card.category).split("|").includes(category);
     const text = card.text.toLowerCase();
     return categoryOk && tokens(query).every((word) => text.includes(word));
   }

@@ -36,3 +36,10 @@ test("result label covers none, one and many", () => {
   assert.strictEqual(resultLabel(1), "1 project shown");
   assert.strictEqual(resultLabel(5), "5 projects shown");
 });
+
+test("a card in two categories shows under both", () => {
+  const card = { category: "backend and systems|ai and agents", text: "x" };
+  assert.ok(cardMatches(card, "ai and agents", ""));
+  assert.ok(cardMatches(card, "backend and systems", ""));
+  assert.ok(!cardMatches(card, "products", ""));
+});
