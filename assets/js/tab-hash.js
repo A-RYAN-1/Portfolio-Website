@@ -2,7 +2,10 @@
 // Kept free of the DOM so tests/tab-hash.test.js can run it in Node.
 (function (root) {
   const TABS = ["about", "resume", "open-source", "projects", "blog", "contact"];
-  const FILTERS = ["web development", "app development", "libraries", "others"];
+  const FILTERS = ["web development", "app development", "ai/ml", "libraries", "others"];
+
+  // "ai/ml" -> "ai-ml".
+  const slug = (category) => category.replace(/[ /]/g, "-");
 
   // "#projects-web-development" -> { tab: "projects", category: "web development" }.
   // Links shared before the Portfolio tab was split keep working: "#portfolio" opens
@@ -15,8 +18,8 @@
     if (name === "portfolio-open-source") return { tab: "open-source", category: "all" };
     for (const prefix of ["projects-", "portfolio-"]) {
       if (name.startsWith(prefix)) {
-        const category = name.slice(prefix.length).replace(/-/g, " ");
-        if (FILTERS.includes(category)) return { tab: "projects", category };
+        const category = FILTERS.find((f) => slug(f) === name.slice(prefix.length));
+        if (category) return { tab: "projects", category };
       }
     }
     return { tab: "about", category: "all" };
@@ -25,7 +28,7 @@
   // The inverse: only the Projects tab carries a category.
   function buildHash(tab, category) {
     if (tab === "projects" && FILTERS.includes(category)) {
-      return "#projects-" + category.replace(/ /g, "-");
+      return "#projects-" + slug(category);
     }
     return "#" + tab;
   }

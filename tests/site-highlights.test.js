@@ -103,7 +103,7 @@ test("the blog page lives in ?blog=n and leaves the rest of the query alone", ()
 test("a project's filter category comes from its topics", () => {
   assert.equal(h.categoryFor({ topics: ["expo", "react-native", "firebase"] }), "app development");
   assert.equal(h.categoryFor({ topics: ["gin", "go", "react"] }), "web development");
-  assert.equal(h.categoryFor({ topics: ["mediapipe", "opencv"] }), "others");
+  assert.equal(h.categoryFor({ topics: ["mediapipe", "opencv"] }), "ai/ml");
   assert.equal(h.categoryFor({}), "others");
 });
 
@@ -132,6 +132,11 @@ test("a card shows the project's own screenshot, else its own cover", () => {
   assert.equal(h.projectPicture({ shot, image }), shot);
   assert.equal(h.projectPicture({ shot: null, image }), image);
   assert.equal(h.projectPicture({ shot: "https://raw.githubusercontent.com/someone/x/a.png", image }), image);
+});
+
+test("models and vision tools are under AI/ML", () => {
+  assert.equal(h.categoryFor({ topics: ["fastapi", "machine-learning"] }), "ai/ml");
+  assert.equal(h.categoryFor({ topics: ["mediapipe", "opencv", "python"] }), "ai/ml");
 });
 
 test("libraries have their own filter and the line does not repeat the language", () => {
