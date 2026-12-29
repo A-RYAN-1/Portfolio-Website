@@ -66,6 +66,7 @@ for (let i = 0; i < selectItems.length; i++) {
   selectItems[i].addEventListener("click", function () {
     let selectedValue = this.innerText.toLowerCase();
     selectValue.innerText = this.innerText;
+    restartPages();
     elementToggleFunc(select);
     filterFunc(selectedValue);
   });
@@ -80,20 +81,53 @@ const searchInput = document.querySelector("[data-project-search]");
 const searchStatus = document.querySelector("[data-project-status]");
 let currentCategory = "all";
 
+const projectPager = document.querySelector("[data-project-pager]");
+const pageFromAddress = () => siteHighlights.pageFromSearch(location.search, "projects");
+let projectPage = pageFromAddress();
+const projectHref = (n) =>
+  location.pathname + siteHighlights.searchWithPage(location.search, "projects", n) + tabHash.buildHash("projects", currentCategory);
+
 const applyFilters = function () {
   const filterItems = projectCards();
-  let shown = 0;
+  const matched = [];
   for (let i = 0; i < filterItems.length; i++) {
     const card = {
       category: filterItems[i].dataset.category,
       text: filterItems[i].textContent + " " + (filterItems[i].querySelector("img")?.alt || ""),
     };
     const visible = projectFilter.cardMatches(card, currentCategory, searchInput.value);
-    filterItems[i].classList.toggle("active", visible);
-    if (visible) shown++;
+    filterItems[i].classList.remove("active");
+    if (visible) matched.push(filterItems[i]);
   }
-  searchStatus.textContent = projectFilter.resultLabel(shown);
+  // no cards yet means the builds summary has not arrived: keep the page asked for and say nothing
+  if (!filterItems.length) return;
+  const pages = siteHighlights.pageCount(matched.length);
+  projectPage = siteHighlights.clampPage(projectPage, pages);
+  siteHighlights.pageSlice(matched, projectPage).forEach((card) => card.classList.add("active"));
+  siteHighlights.drawPager(projectPager, projectPage, pages, projectHref);
+  searchStatus.textContent = projectFilter.resultLabel(matched.length);
 };
+
+// a new search or filter starts at page 1
+const restartPages = function () {
+  projectPage = 1;
+  if (pageFromAddress() > 1) history.replaceState(null, "", projectHref(1));
+};
+
+projectPager.addEventListener("click", function (e) {
+  const a = e.target.closest("a[data-page]");
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  projectPage = Number(a.dataset.page);
+  history.pushState(null, "", projectHref(projectPage));
+  applyFilters();
+  document.querySelector('[data-page="projects"] .project-list').scrollIntoView({ block: "start", behavior: "smooth" });
+});
+window.addEventListener("popstate", function () {
+  projectPage = pageFromAddress();
+  applyFilters();
+});
 
 document.addEventListener("projects:rendered", applyFilters);
 
@@ -102,13 +136,18 @@ const filterFunc = function (selectedValue) {
   applyFilters();
 };
 
-searchInput.addEventListener("input", applyFilters);
+searchInput.addEventListener("input", function () {
+  restartPages();
+  applyFilters();
+});
 
 // add event in all filter button items for large screen
 let lastClickedBtn = filterBtn[0];
 
 for (let i = 0; i < filterBtn.length; i++) {
-  filterBtn[i].addEventListener("click", function () {
+  filterBtn[i].addEventListener("click", function (e) {
+    // openFromHash clicks these too; only a visitor's click goes back to page 1
+    if (e.isTrusted) restartPages();
     let selectedValue = this.innerText.toLowerCase();
     selectValue.innerText = this.innerText;
     filterFunc(selectedValue);
@@ -121,7 +160,7 @@ for (let i = 0; i < filterBtn.length; i++) {
 
 // page navigation variables
 const navigationLinks = document.querySelectorAll("[data-nav-link]");
-const pages = document.querySelectorAll("[data-page]");
+const pages = document.querySelectorAll("article[data-page]");
 
 // show one tab: the page and its nav link are matched by name, not by position
 const showTab = function (name) {
@@ -150,7 +189,7 @@ const openFromHash = function () {
 };
 
 const currentTab = function () {
-  return document.querySelector("[data-page].active").dataset.page;
+  return document.querySelector("article[data-page].active").dataset.page;
 };
 
 // a tab click adds a history entry so back and forward switch tabs

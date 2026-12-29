@@ -2,7 +2,7 @@
 // Kept free of the DOM so tests/tab-hash.test.js can run it in Node.
 (function (root) {
   const TABS = ["about", "resume", "open-source", "projects", "blog", "contact"];
-  const FILTERS = ["web development", "app development", "others"];
+  const FILTERS = ["web development", "app development", "libraries", "others"];
 
   // "#projects-web-development" -> { tab: "projects", category: "web development" }.
   // Links shared before the Portfolio tab was split keep working: "#portfolio" opens
