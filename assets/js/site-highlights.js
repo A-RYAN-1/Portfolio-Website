@@ -52,13 +52,15 @@
     return out;
   }
 
-  // The Projects filter has four buttons. Libraries are "libraries", mobile apps "app development", anything with a web stack is
+  // The Projects filter has five buttons. Models and vision are "ai/ml", libraries "libraries", mobile apps "app development", anything with a web stack is
   // "web development", the rest (scripts, vision tools) is "others".
   var WEB = /^(react|nextjs|next-js|express|rails|ruby-on-rails|gin|fastapi|vue|svelte|astro|pern|nodejs|node-js|web3|frontend)$/;
   var MOBILE = /^(expo|react-native|android|ios|flutter)$/;
+  var AIML = /^(ai|ml|llm|machine-learning|deep-learning|computer-vision|mediapipe|opencv|speech-synthesis|text-to-speech)$/;
   function categoryFor(p) {
     var topics = (p && p.topics) || [];
     if (p && p.kind === "library") return "libraries";
+    if (topics.some(function (t) { return AIML.test(t); })) return "ai/ml";
     if (topics.some(function (t) { return MOBILE.test(t); })) return "app development";
     if (topics.some(function (t) { return WEB.test(t); })) return "web development";
     return "others";

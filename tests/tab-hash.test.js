@@ -44,3 +44,8 @@ test("buildHash is the inverse of parseHash", () => {
     assert.strictEqual(buildHash(tab, category), hash);
   }
 });
+
+test("the AI/ML filter has its own address", () => {
+  assert.equal(buildHash("projects", "ai/ml"), "#projects-ai-ml");
+  assert.deepEqual(parseHash("#projects-ai-ml"), { tab: "projects", category: "ai/ml" });
+});

@@ -98,7 +98,7 @@ Screenshots are of the live site, taken 2026-11-10 at 1440x900 (phone: 390x844 a
 - **Search on the Projects tab**: type a name, language or topic; every word must match, and it combines with the category filter.
 - **Filterable project grid**: All, Web Development, App Development, Others; a dropdown replaces the buttons on small screens.
 - **Open Source tab**: a proof line and every merged pull request, six per page, newest first, filled in the browser from https://a-ryan-1.github.io/oss/summary.json by `assets/js/site-highlights.js`. The page is kept in the URL (`?oss=2#open-source`) so a page can be linked and Back works; the full list is on that site, which rebuilds itself from GitHub every six hours.
-- **Projects tab**: six cards a page, drawn from the builds site's `summary.json`. Each card shows the project's own screenshot (its cover when it has none), one line on what it does and its stack, and links to the case study on https://a-ryan-1.github.io/builds/. Filters: Web Development, App Development, Libraries and Others; the page number is kept in the address (`?projects=2`).
+- **Projects tab**: six cards a page, drawn from the builds site's `summary.json`. Each card shows the project's own screenshot (its cover when it has none), one line on what it does and its stack, and links to the case study on https://a-ryan-1.github.io/builds/. Filters: Web Development, App Development, AI/ML, Libraries and Others; the page number is kept in the address (`?projects=2`).
 - **Resume tab**: the current resume PDF, previewed and downloadable, plus a download link on the Contact tab.
 - **Blog tab**: a card per published post, linking to Medium.
 - **Responsive layout**: profile sidebar on desktop, collapsible on mobile.
