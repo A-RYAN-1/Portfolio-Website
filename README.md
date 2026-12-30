@@ -36,7 +36,7 @@
   </a>
 </p>
 
-<p align="center"><sub>Last updated: 2026-12-29 &middot; Live on a free tier (GitHub Pages)</sub></p>
+<p align="center"><sub>Last updated: 2026-12-30 &middot; Live on a free tier (GitHub Pages)</sub></p>
 
 ---
 
@@ -90,15 +90,15 @@ Things to try in the first two minutes:
 
 <p align="center"><sub>On a phone the sidebar collapses into a header and the grids reflow (<a href="#engineering-quality">measured</a>)</sub></p>
 
-Screenshots are of the live site, taken 2026-11-10 at 1440x900 (phone: 390x844 at 2x).
+Screenshots are of the live site, taken 2026-11-10 at 1440x900 (phone: 390x844 at 2x); the Projects tab was retaken on 2026-12-30.
 
 ## Features
 
 - **Six tabs on one page**: About, Resume, Open Source, Projects, Blog, Contact, switched in the browser without loading another page. Each tab has its own address (`#open-source`, `#projects-developer-tools`), and links shared before the split (`#portfolio`, `#portfolio-open-source`) still open the right tab.
 - **Search on the Projects tab**: type a name, language or topic; every word must match, and it combines with the category filter.
-- **Filterable project grid**: All, Web Development, App Development, Others; a dropdown replaces the buttons on small screens.
+- **Filterable project grid**: All, Developer tools, Backend and systems, AI and agents, Products, grouped by the problem a project solves; a dropdown replaces the buttons on small screens.
 - **Open Source tab**: a proof line and every merged pull request, six per page, newest first, filled in the browser from https://a-ryan-1.github.io/oss/summary.json by `assets/js/site-highlights.js`. The page is kept in the URL (`?oss=2#open-source`) so a page can be linked and Back works; the full list is on that site, which rebuilds itself from GitHub every six hours.
-- **Projects tab**: six cards a page, drawn from the builds site's `summary.json`. Each card shows the project's own screenshot (its cover when it has none), one line on what it does and its stack, and links to the case study on https://a-ryan-1.github.io/builds/. Filters: Web Development, App Development, AI/ML, Libraries and Others; the page number is kept in the address (`?projects=2`).
+- **Projects tab**: six cards a page, drawn from the builds site's `summary.json`. Each card shows the project's own screenshot (its cover when it has none), one line on what it does and its stack, and links to the case study on https://a-ryan-1.github.io/builds/. A project can sit under two filters; the page number is kept in the address (`?projects=2`).
 - **Resume tab**: the current resume PDF, previewed and downloadable, plus a download link on the Contact tab.
 - **Blog tab**: a card per published post, linking to Medium.
 - **Responsive layout**: profile sidebar on desktop, collapsible on mobile.
